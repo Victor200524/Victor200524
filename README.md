@@ -23,8 +23,8 @@ Estudante do **8º termo de Ciência da Computação na Unoeste** (Presidente Pr
 
 Antes da computação, programei máquinas CNC na indústria e coordenei cronogramas de projetos audiovisuais. Foi lá que aprendi a trabalhar com prazo, precisão e gente.
 
-- 🔭 **Construindo agora:** sistema de gestão da Paróquia São Miguel Arcanjo (voluntário)
-- ⚙️ **Próximo passo nele:** confirmação automática de pagamentos via webhook do Mercado Pago
+- 🔭 **Concluí:** sistema de gestão da Paróquia São Miguel Arcanjo (voluntário, estágio supervisionado)
+- ⚙️ **Próximo passo nele:** colocar no ar (front na Vercel, back e banco em VM na Oracle Cloud)
 - 🎓 **Na faculdade:** TCC em visão computacional com redes neurais
 - 🎯 **Buscando:** estágio em desenvolvimento
 
@@ -33,17 +33,17 @@ Antes da computação, programei máquinas CNC na indústria e coordenei cronogr
 ## 🚀 Projetos em destaque
 
 ### ⛪ Sistema de Gestão – Paróquia São Miguel Arcanjo
-> 🟡 *Em desenvolvimento · Projeto voluntário · Desenvolvido sozinho, do banco ao front-end*
+> 🟢 *Concluído · Projeto voluntário · Desenvolvido sozinho, do banco ao front-end · Implantação em andamento*
 
-Sistema que vai atender secretaria, padre, coordenadores de pastorais e acampamentos e participantes de retiros.
+Sistema que atende secretaria, padre, coordenadores de pastorais e acampamentos e participantes de retiros.
 
 ```mermaid
 flowchart LR
     U["👤 Usuários<br/>6 perfis de acesso"] --> F["🌐 Front-end<br/>Next.js 16 · React 19 · TypeScript"]
-    F -->|"REST + JWT"| A["⚙️ API REST<br/>Spring Boot · Spring Security<br/>~17 controllers"]
+    F -->|"REST + JWT"| A["⚙️ API REST<br/>Spring Boot · Spring Security<br/>18 controllers"]
     A --> D[("🐘 PostgreSQL<br/>Spring Data JPA")]
-    A -->|"Link de pagamento"| M["💳 Mercado Pago SDK"]
-    M -.->|"Webhook (em desenvolvimento)"| A
+    A <-->|"Checkout e consulta<br/>do pagamento"| M["💳 Mercado Pago SDK"]
+    A -->|"Lembretes agendados"| E["📧 E-mail<br/>Gmail SMTP"]
 ```
 
 <details>
@@ -51,13 +51,14 @@ flowchart LR
 
 <br/>
 
-- 🔐 Autenticação com **Spring Security + JWT** e controle de acesso com 6 perfis (Coordenador Geral, Padre, Secretaria, Coordenador de Acampamento, Servo, Campista)
+- 🔐 Autenticação com **Spring Security + JWT** e controle de acesso por rota com 6 perfis (Coordenador Geral, Padre, Secretaria, Coordenador de Acampamento, Servo, Campista); menu e telas se adaptam ao perfil
 - ✅ Fluxo de aprovação de cadastros (ativo, inativo e pendente)
-- 🏕️ Gestão de acampamentos com geração de links de pagamento via **Mercado Pago**
+- 📝 Formulários de inscrição dinâmicos: a coordenação cria as perguntas sem mexer no código, e cada resposta vira uma inscrição para aprovar
+- 💳 Pagamento das inscrições pelo **Mercado Pago** (checkout com a conta do próprio acampamento e confirmação consultando a API) ou registro manual em dinheiro/PIX, com tela de financeiro
+- 📧 Lembretes de pagamento pendente por **e-mail**, enviados automaticamente todo dia (`@Scheduled`)
 - 📦 Controle de estoque com entradas, saídas, transferências entre acampamentos e perdas por validade, com saldo recalculado automaticamente
-- 📝 Formulários de inscrição dinâmicos: a coordenação cria as perguntas sem mexer no código
-- ⛪ Cadastro de comunidades, pastorais, horários de missa e doações
-- 📊 Dashboard com estatísticas e últimas movimentações
+- ⛪ Cadastro de comunidades (com horários de missa), pastorais, doações e mural de fotos
+- 📊 Dashboard do acampamento e relatórios: quadrante de equipes, prestação de contas e pagamentos pendentes
 - 📖 API documentada com **Swagger/OpenAPI**
 
 </details>
@@ -87,16 +88,28 @@ Calcula a produção máxima possível com o estoque disponível e **sugere o pl
 ---
 
 ### 🧠 TCC – Estimativa de Volume Corporal a partir de Imagens 2D
-> 🟡 *Em andamento · Trabalho de Conclusão de Curso*
+> 🟡 *Em fase final · Defesa em dezembro/2026 · Orientador: Prof. Suemar Everton Contessoto*
 
-Pipeline em **Python** que gera **1.000 avatares sintéticos** com o modelo **SMPL** e treina redes neurais **MLP** sobre medidas antropométricas para estimar o volume do corpo humano.
+Estima o **volume total do corpo, em litros**, usando só **duas fotos de celular (frente e perfil) e a altura**, sem balança, adipômetro ou scanner 3D.
 
-| Métrica | Melhor resultado |
-|---|---|
-| **R²** | 99,55% |
-| **Erro médio (MAE)** | 0,90 litro |
+```mermaid
+flowchart LR
+    A["🧍 1.000 avatares 3D<br/>SMPL"] --> B["📉 Testado em 14 pessoas reais<br/>gap sintético → real"]
+    B --> C["👥 Treino com 2.505 pessoas reais<br/>BodyM"]
+    C --> D["📸 Nova coleta: 15 pessoas<br/>na pose do treino"]
+```
 
-🔗 **[Ver repositório](https://github.com/Victor200524/NOME-DO-REPO)**
+- **Visão computacional:** segmentação da silhueta com **Sapiens (Meta)** e pontos do corpo com **MediaPipe**
+- **Modelos:** MLP, Random Forest, CNN de duas vistas e **BMnet adaptada** (transfer learning com MobileNetV3)
+- **Validação:** volume de referência por fórmulas de dobras cutâneas, medidas com dois profissionais de Educação Física
+- **Achado principal:** redes com R² de 99% nos avatares erraram muito em pessoas reais. O problema estava no domínio dos dados e na pose das fotos, não nas features
+
+| Cenário | Erro médio (MAE) | R² |
+|---|---|---|
+| Avatares sintéticos (200 de teste) | 0,81 L | 99,4% |
+| **Pessoas reais – nova coleta (15)** | **4,66 L (≈ 6%)** | **86,1%** |
+
+🔗 **[Ver repositório](https://github.com/Victor200524/volume-estimation)**
 
 ---
 
